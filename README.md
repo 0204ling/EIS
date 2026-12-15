@@ -46,4 +46,4 @@ The weights of our trained MGNet model are available [here](mgnet_eis.pt). Pleas
 
 ## Acknowledgements
 
-We thank the authors of [M4Raw](https://github.com/mylyu/M4Raw) and [DeepInverse](https://github.com/deepinv/deepinv) for sharing their dataset and code. The figures show reconstructions derived from [M4Raw](https://doi.org/10.1038/s41597-023-02181-4) by Lyu et al. ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+We thank the authors of [M4Raw](https://github.com/mylyu/M4Raw) and [DeepInverse](https://github.com/deepinv/deepinv) for sharing their dataset and code. 
