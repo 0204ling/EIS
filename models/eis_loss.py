@@ -1,5 +1,5 @@
 """Paired equivariant self-supervision using four rotations and one scale."""
-import kornia
+
 import torch
 from torch.nn import functional as F
 from torch.utils.checkpoint import checkpoint
@@ -18,6 +18,25 @@ def draw_views(rotation_rng, scale_rng, batch_size, scale_bounds=(0.9, 1.1)):
         scale_rng.random()
         scale_rng.random()
     return angles, scales
+
+
+def rotate_at_center(images, degrees):
+    """Rotate a batch of paired images counterclockwise about the pixel center."""
+    batch, _, height, width = images.shape
+    cx, cy = (width - 1) / 2, (height - 1) / 2
+    angle = images.new_tensor(float(degrees)) * torch.pi / 180
+    c, s = angle.cos(), angle.sin()
+    rotation = torch.eye(3, dtype=images.dtype, device=images.device)
+    rotation[0] = torch.stack((c, s, (1 - c) * cx - s * cy))
+    rotation[1] = torch.stack((-s, c, s * cx + (1 - c) * cy))
+
+    # Match the pixel-to-grid convention used during training with Kornia 0.4.
+    # affine_grid needs the inverse map from output coordinates to input samples.
+    to_grid = images.new_tensor([[1 / cx, 0, -1], [0, 1 / cy, -1], [0, 0, 1]])[None]
+    forward = to_grid @ (rotation.expand(batch, -1, -1) @ torch.linalg.inv(to_grid))
+    theta = torch.linalg.inv(forward)[:, :2]
+    grid = F.affine_grid(theta, images.shape, align_corners=False)
+    return F.grid_sample(images, grid, mode="bilinear", padding_mode="zeros", align_corners=False)
 
 
 def scale_at_center(images, scales):
@@ -61,8 +80,7 @@ def eis_loss(model, y, reference, mask, angles, scales, mc_weight=1.0, eq_weight
 
     view_losses = []
     for angle in angles:
-        rotated = kornia.rotate(pair, pair.new_tensor([float(angle)]),
-                                mode="bilinear", align_corners=False)
+        rotated = rotate_at_center(pair, angle)
         view_losses.append(eq_loss_for_view(rotated))
     view_losses.append(eq_loss_for_view(scale_at_center(pair, scales)))
 
