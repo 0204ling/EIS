@@ -1,6 +1,6 @@
 # Equivariant Imaging with Side Information for Self-Supervised FLAIR Reconstruction
 
-**Yuling Zhong, Ming Chen, Xun Cao, Dongdong Chen**
+**Yuling Zhong, Ming Chen, Dongdong Chen**
 
 This repository provides the official PyTorch implementation of **Equivariant Imaging with Side Information (EIS)** for self-supervised FLAIR reconstruction.
 
